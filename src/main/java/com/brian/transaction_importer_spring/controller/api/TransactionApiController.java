@@ -11,6 +11,7 @@ import com.brian.transaction_importer_spring.service.TransactionService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -88,12 +89,14 @@ public class TransactionApiController {
     }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public void deleteTransactionById(@PathVariable final Long id) {
         transactionRepository.deleteById(id);
     }
 
     @Deprecated(forRemoval = true)
     @PostMapping("/{id}")
+    @Transactional
     public TransactionDTO updateTransaction(@PathVariable final Long id, @RequestBody final TransactionDTO transactionDTO) {
         Optional<Transaction> updatedTransaction = transactionService.updateTransaction(id, transactionDTO);
         if (updatedTransaction.isPresent()) {
@@ -104,6 +107,7 @@ public class TransactionApiController {
     }
 
     @PutMapping("/{id}")
+    @Transactional
     public TransactionDTO updateTransactionWithPut(@PathVariable final Long id, @RequestBody final TransactionDTO transactionDTO) {
         Optional<Transaction> updatedTransaction = transactionService.updateTransaction(id, transactionDTO);
         if (updatedTransaction.isPresent()) {
@@ -114,6 +118,7 @@ public class TransactionApiController {
     }
 
     @PostMapping("/create")
+    @Transactional
     public TransactionDTO createTransaction(@RequestBody final TransactionDTO transactionDTO) {
         Optional<Transaction> createdTransaction = transactionService.createTransaction(transactionDTO);
         if (createdTransaction.isPresent()) {
@@ -124,6 +129,7 @@ public class TransactionApiController {
     }
 
     @PostMapping(value = "/import")
+    @Transactional
     public ResponseEntity<List<TransactionDTO>> importTransactions(@RequestBody String content) {
         try {
             List<TransactionDTO> transactions = transactionImporterService.importTransactions(content);
@@ -134,6 +140,7 @@ public class TransactionApiController {
     }
 
     @GetMapping(value = "/mail/import")
+    @Transactional
     public ResponseEntity<List<TransactionDTO>> importMailTransactions() {
         try {
             List<TransactionDTO> transactions = transactionImporterService.importMailTransactions();
