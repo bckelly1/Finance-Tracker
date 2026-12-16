@@ -5,6 +5,8 @@ function Accounts() {
     const [accounts, setAccounts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showImportBalancesModal, setShowImportBalancesModal] = useState(false);
+    const [sortField, setSortField] = useState('name');
+    const [sortDirection, setSortDirection] = useState('asc');
 
     useEffect(() => {
         fetchAccounts();
@@ -52,6 +54,46 @@ function Accounts() {
         }
     };
 
+    const getSortIcon = (field) => {
+        if (sortField !== field) return '↕️';
+        return sortDirection === 'asc' ? '↑' : '↓';
+    };
+
+    const handleSort = (field) => {
+        if (sortField === field) {
+            setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+        } else {
+            setSortField(field);
+            setSortDirection('asc');
+        }
+    };
+
+    const sortedAccounts = [...accounts].sort((a, b) => {
+        let aVal = a[sortField];
+        let bVal = b[sortField];
+
+        // Push empty values to the bottom regardless of direction
+        if (aVal == null && bVal == null) return 0;
+        if (aVal == null) return 1;
+        if (bVal == null) return -1;
+
+        if (sortField === 'last_updated') {
+            aVal = new Date(aVal);
+            bVal = new Date(bVal);
+        } else if (sortField === 'balance') {
+            aVal = parseFloat(aVal);
+            bVal = parseFloat(bVal);
+        } else if (typeof aVal === 'string') {
+            // Case-insensitive text sorting
+            aVal = aVal.toLowerCase();
+            bVal = String(bVal).toLowerCase();
+        }
+
+        if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
+        if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
+        return 0;
+    });
+
     if (loading) {
         return (
             <div className="page-container">
@@ -85,17 +127,31 @@ function Accounts() {
                     <table className="data-table">
                         <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Account Name</th>
-                            <th>Institution</th>
-                            <th>Type</th>
-                            <th>Alias</th>
-                            <th>Last Updated</th>
-                            <th className="text-right">Balance</th>
+                            <th onClick={() => handleSort('id')} className="sortable">
+                                ID {getSortIcon('id')}
+                            </th>
+                            <th onClick={() => handleSort('name')} className="sortable">
+                                Account Name {getSortIcon('name')}
+                            </th>
+                            <th onClick={() => handleSort('institution')} className="sortable">
+                                Institution {getSortIcon('institution')}
+                            </th>
+                            <th onClick={() => handleSort('type')} className="sortable">
+                                Type {getSortIcon('type')}
+                            </th>
+                            <th onClick={() => handleSort('alias')} className="sortable">
+                                Alias {getSortIcon('alias')}
+                            </th>
+                            <th onClick={() => handleSort('last_updated')} className="sortable">
+                                Last Updated {getSortIcon('last_updated')}
+                            </th>
+                            <th onClick={() => handleSort('balance')} className="sortable">
+                                Balance {getSortIcon('balance')}
+                            </th>
                         </tr>
                         </thead>
                         <tbody>
-                        {accounts.map((account) => (
+                        {sortedAccounts.map((account) => (
                             <tr key={account.id}>
                                 <td className="font-medium">#{account.id}</td>
                                 <td>{account.name}</td>
